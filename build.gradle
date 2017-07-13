@@ -9,6 +9,8 @@
 
 // Apply the groovy plugin to add support for Groovy
 apply plugin: 'groovy'
+apply plugin: 'application'
+apply plugin: 'eclipse'
 
 // In this section you declare where to find the dependencies of your project
 repositories {
@@ -17,12 +19,28 @@ repositories {
     jcenter()
 }
 
+mainClassName = "net.poper.excelscript.ExcelScript"
+
 // In this section you declare the dependencies for your production and test code
 dependencies {
     // We use the latest groovy 2.x version for building this library
     compile 'org.codehaus.groovy:groovy-all:2.4.7'
 
+    // https://mvnrepository.com/artifact/org.apache.poi/poi
+    compile group: 'org.apache.poi', name: 'poi', version: '3.16'
+
+    // https://mvnrepository.com/artifact/org.apache.poi/poi-ooxml
+    compile(group: 'org.apache.poi', name: 'poi-ooxml', version: '3.16') {
+        exclude group: 'stax', module: 'stax-api'
+    }
+
     // We use the awesome Spock testing and specification framework
     testCompile 'org.spockframework:spock-core:1.0-groovy-2.4'
     testCompile 'junit:junit:3.8.2'
+}
+
+run {
+    if (project.hasProperty('args')) {    // "args" というプロパティが渡されていたら
+        args project.args.split('\\s+')   // 空白文字で split して、 run タスクの args オプションにセットする
+    }
 }

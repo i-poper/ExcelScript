@@ -6,7 +6,8 @@ class ExcelScript {
     def scriptFile
     
     static main(args) {
-        if( args.lenth < 1 ) {
+        args.each { println it }
+        if( args.length < 1 ) {
             exit(1)
         }
         def excelScript = new ExcelScript()
