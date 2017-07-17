@@ -1,6 +1,8 @@
 package net.poper.excelscript
 
 import groovy.lang.Script
+import net.poper.excelscript.trait.WorkbookExtendTrait
+
 import org.apache.poi.ss.usermodel.Cell
 import org.apache.poi.ss.usermodel.DateUtil
 import org.apache.poi.ss.usermodel.Row

@@ -24,16 +24,16 @@ trait SheetExtendTrait {
      */
 	ExcelDataCollection getList( cols ) {
 		// ヘッダーを検索
-		def headers
-		Row headerRow = rows.find { Row row ->
-			headers = row.cells.findAll { Cell cell ->
+		def headers = rows.findResult { Row row ->
+			def columns = row.cells.findAll { Cell cell ->
 				cell.text in cols
 			}
-			headers.unique(true) { Cell a,b -> a.text <=> b.text }
-			cols.size == headers.size
+			columns.unique(true) { Cell a,b -> a.text <=> b.text }
+			if( cols.size == columns.size ) columns
 		}
+		if( !headers ) return null
 		def colmap = headers.collectEntries { [(it.columnIndex):(it.text)] }
-		new ExcelDataCollection(this, headerRow.rowNum + 1, colmap)
+		new ExcelDataCollection(this, headers[0].row.rowNum + 1, colmap)
 	}
 	
 	Collection<Row> getRows() {

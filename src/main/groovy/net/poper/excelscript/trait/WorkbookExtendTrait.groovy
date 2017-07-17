@@ -1,9 +1,7 @@
-package net.poper.excelscript
+package net.poper.excelscript.trait
 
 import org.apache.poi.ss.usermodel.Sheet
 import org.apache.poi.ss.usermodel.Workbook
-
-import net.poper.excelscript.trait.SheetExtendTrait
 
 trait WorkbookExtendTrait {
 	/**
