@@ -17,7 +17,7 @@ abstract class ExcelDslScript extends Script {
      * @return poiのワークブック
      */
     Workbook loadExcel(String filename) {
-        WorkbookFactory.create( new FileInputStream(filename)) as WorkbookExtendTrait
+        WorkbookFactory.create( new FileInputStream(filename))
     }
 
     Workbook newWorkbook() {

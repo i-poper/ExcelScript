@@ -1,13 +1,21 @@
+import org.apache.poi.ss.usermodel.Sheet
+
 def wb = loadExcel( "test.xlsx" )
 
 def list = wb.getSheetAt(0).getList( ["b","b2","b4"] )
 list?.each { row ->
-	row.each { k,v -> println "$k,$v" }
+	row.each { k,v -> println "$k=$v" }
 }
-def sheets = wb.getSheets()
-def distWb = newWorkbook()
+wb.each { sheet ->
+	println "sheet = ${sheet.sheetName}"
+	sheet.each { row ->
+		println "row = ${row.rowNum}"
+	}
+}
 
-sheets.each{ println it}
+wb.getSheetAt(0).applyTemplate([abc:"あああ", 'xxx':'20'])
+wb.write("test2.xlsx")
+
 /* 
 distWb.createSheet("list",list)
 def newList = a | b | c    // ヘッダ

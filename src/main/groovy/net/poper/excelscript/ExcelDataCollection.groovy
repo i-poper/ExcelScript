@@ -26,7 +26,7 @@ class ExcelDataCollection extends AbstractCollection<Map<String,String>> {
 					}
 
 					Map<String, String> next() {
-						Row row = sheet.getRow( rowIndex++ ) as RowExtendTrait
+						Row row = sheet.getRow( rowIndex++ )
 						headerMap.collectEntries { k, v ->
 							[(v):row.getCell(k).text]
 						}
