@@ -67,6 +67,11 @@ class ExcelScript {
 	 */
 	void sheetExtention() {	
 		Sheet.metaClass {
+		    /**
+		     * 指定したカラムが揃う行のデータを取得する
+		     * @param cols カラム名
+		     * @return レコードがMapになったList。見つからなかったらnull
+		     */
 			getList { List<String> cols ->
 				// ヘッダーを検索
 				def headers = delegate.findResult { Row row ->

@@ -3,8 +3,6 @@ package net.poper.excelscript
 import org.apache.poi.ss.usermodel.Row
 import org.apache.poi.ss.usermodel.Sheet
 
-import net.poper.excelscript.trait.RowExtendTrait
-
 class ExcelDataCollection extends AbstractCollection<Map<String,String>> {
 	Sheet sheet
 	int rowStartIndex
