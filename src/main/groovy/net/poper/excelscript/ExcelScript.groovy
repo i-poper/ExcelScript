@@ -2,9 +2,12 @@ package net.poper.excelscript
 
 import org.apache.poi.ss.usermodel.Cell
 import org.apache.poi.ss.usermodel.DataFormatter
+import org.apache.poi.ss.usermodel.FillPatternType
 import org.apache.poi.ss.usermodel.Row
 import org.apache.poi.ss.usermodel.Sheet
 import org.apache.poi.ss.usermodel.Workbook
+import org.apache.poi.ss.util.CellUtil
+import org.apache.poi.ss.util.SheetUtil
 import org.codehaus.groovy.control.CompilerConfiguration
 
 import groovy.text.SimpleTemplateEngine
@@ -59,6 +62,20 @@ class ExcelScript {
 					}
 				}
 			}
+			
+			/**
+			 * アクティブなSheetを取得
+			 */
+			getSheet { ->
+				delegate.getSheetAt(delegate.getActiveSheetIndex())
+			}
+			
+			/**
+			 * インデックスを指定して Sheet を取得
+			 */
+			getSheet { int index ->
+				delegate.getSheetAt(index)
+			}
 		}
 	}
 	
@@ -104,6 +121,10 @@ class ExcelScript {
 				def result = templateEngine.createTemplate(text).make(binding)
 				cell.cellValue = result.toString()
 			}
+			
+			getCell { int x, int y ->
+				SheetUtil.getCell( delegate, x, y )
+			}
 		}
 	}
 	
@@ -117,6 +138,11 @@ class ExcelScript {
 			getText {
 				def evaluator = sheet.workbook.getCreationHelper().createFormulaEvaluator()
 				formatter.formatCellValue(delegate, evaluator)
+			}
+			
+			setBgColor { c ->
+				CellUtil.setCellStyleProperty(delegate, CellUtil.FILL_FOREGROUND_COLOR, c.index)
+				CellUtil.setCellStyleProperty(delegate, CellUtil.FILL_PATTERN, FillPatternType.SOLID_FOREGROUND)
 			}
 		}
 	}
