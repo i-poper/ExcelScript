@@ -1,5 +1,8 @@
-import org.apache.poi.ss.usermodel.Sheet
-import static org.apache.poi.ss.usermodel.IndexedColors.*
+println "【引数】"+("-"*12)
+args.each {
+	println it
+}
+println "-"*20
 
 def wb = loadExcel( "test.xlsx" )
 
@@ -14,7 +17,7 @@ wb.each { sheet ->
 	}
 }
 
-wb.sheet.getCell(0,0).bgColor = YELLOW
+wb.sheet.getCell(0,0).bgColor = Colors.YELLOW
 
 wb.getSheetAt(0).applyTemplate([abc:"あああ", 'xxx':'20'])
 wb.write("test2.xlsx")
