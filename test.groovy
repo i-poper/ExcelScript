@@ -7,9 +7,17 @@ println "-"*20
 def wb = loadExcel( "test.xlsx" )
 
 def list = wb.sheet.getList( ["b","b2","b4"] )
+
+println "【1回目】"
 list?.each { row ->
-	row.each { k,v -> println "$k=$v" }
+	row.each { k,v -> println "$k=${v?.text}" }
 }
+
+println "【2回目】"
+list?.each { row ->
+    row.each { k,v -> println "$k=${v?.text}" }
+}
+
 wb.each { sheet ->
 	println "sheet = ${sheet.sheetName}"
 	sheet.each { row ->
@@ -19,7 +27,10 @@ wb.each { sheet ->
 
 wb.sheet.getCell(0,0).bgColor = Colors.YELLOW
 
-wb.getSheetAt(0).applyTemplate([abc:"あああ", 'xxx':'20'])
+wb.sheet.getCell(1,0).cellValue = (double)12345678
+
+wb.sheet.applyTemplate(["abc":"あああ", 'xxx':(4444), "date":(new Date())])
+
 wb.write("test2.xlsx")
 
 

@@ -1,7 +1,9 @@
 package net.poper.excelscript
 
 import org.apache.poi.ss.usermodel.Cell
+import org.apache.poi.ss.usermodel.CellType
 import org.apache.poi.ss.usermodel.DataFormatter
+import org.apache.poi.ss.usermodel.DateUtil
 import org.apache.poi.ss.usermodel.FillPatternType
 import org.apache.poi.ss.usermodel.Row
 import org.apache.poi.ss.usermodel.Sheet
@@ -52,15 +54,15 @@ class ExcelScript {
      * POIのオブジェクトにExcel編集に便利なメソッドを追加する
      */
     void poiExtention() {
-        workbookExtention()
-        sheetExtention()
-        cellExtention()
+        workbookExtension()
+        sheetExtension()
+        cellExtension()
     }
         
     /**
      * Workbook に便利メソッドを追加
      */
-    void workbookExtention() {
+    void workbookExtension() {
         Workbook.metaClass {
             write { String filename ->
                 def o = new FileOutputStream(filename)
@@ -87,16 +89,19 @@ class ExcelScript {
             /**
              * インデックスを指定して Sheet を取得
              */
-            getSheet { int index ->
-                delegate.getSheetAt(index)
-            }
+            get { int index -> delegate.getSheetAt(index) }
+
+            /**
+             * 名前で Sheet を取得
+             */
+            get { String name -> delegate.getSheet( name ) }
         }
     }
         
     /**
      * Sheet に便利メソッドを追加
      */
-    void sheetExtention() { 
+    void sheetExtension() { 
         Sheet.metaClass {
             /**
              * 指定したカラムが揃う行のデータを取得する
@@ -120,24 +125,31 @@ class ExcelScript {
                 def colmap = headers.collectEntries { [(it.columnIndex):(it.text)] }
                 new ExcelDataCollection(delegate, headers[0].row.rowNum + 1, colmap)
             }
-                        
-            applyTemplate { binding ->
+
+            /**
+             */       
+            applyTemplate { Map binding ->
                 delegate.each { Row row ->
                     row.each { Cell cell ->
                         replaceCell( cell, binding )
                     }
                 }
             }
-            templateEngine = new SimpleTemplateEngine()
                         
             replaceCell { Cell cell, Map binding ->
-                String text = cell.text
-                def result = templateEngine.createTemplate(text).make(binding)
-                cell.cellValue = result.toString()
+                if( cell.getCellTypeEnum() == CellType.STRING ) {
+                    def matcher = (cell.text =~ /^\$\{(.+)\}$/)
+                    if( matcher.find() ) {
+                        def value = binding[matcher[0][1]]
+                        if( value ) {
+                            cell.cellValue = value
+                        }
+                    }
+                }
             }
-                        
+            
             getCell { int x, int y ->
-                SheetUtil.getCell( delegate, x, y )
+                SheetUtil.getCell( delegate, y, x )
             }
         }
     }
@@ -145,7 +157,7 @@ class ExcelScript {
     /**
      * Cell に便利メソッドを追加
      */
-    void cellExtention() {  
+    void cellExtension() {  
         Cell.metaClass {
             formatter = new DataFormatter()
                         
@@ -153,7 +165,13 @@ class ExcelScript {
                 def evaluator = sheet.workbook.getCreationHelper().createFormulaEvaluator()
                 formatter.formatCellValue(delegate, evaluator)
             }
-                        
+            
+            getDate { delegate.getDateCellValue() }
+            
+            getNum { delegate.getNumericCellValue() }
+            
+            getFormula { delegate.getCellFormula() }
+
             setBgColor { c ->
                 CellUtil.setCellStyleProperty(delegate, CellUtil.FILL_FOREGROUND_COLOR, c.index)
                 CellUtil.setCellStyleProperty(delegate, CellUtil.FILL_PATTERN, FillPatternType.SOLID_FOREGROUND)
