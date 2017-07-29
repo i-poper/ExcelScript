@@ -31,6 +31,8 @@ wb.sheet.getCell(1,0).cellValue = (double)12345678
 
 wb.sheet.applyTemplate(["abc":"あああ", 'xxx':(4444), "date":(new Date())])
 
+wb.updateFormula()
+
 wb.write("test2.xlsx")
 
 
