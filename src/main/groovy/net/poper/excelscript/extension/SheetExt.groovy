@@ -37,6 +37,15 @@ class SheetExt {
         }
     }
 
+    /**
+     * 指定位置から右をヘッダ行として、データをヘッダ行以下に設定する
+     * 
+     * @param sheet 対象シート
+     * @param x     ヘッダの位置
+     * @param y     ヘッダの位置
+     * @param table 設定するデータ Mapが１レコードとなったコレクション
+     * @return  なし
+     */
     static _writeTable( Sheet sheet, int x, int y, Collection<Map> table ) {
         def header = headerList( sheet, x,y )
         def rowNum = y + 1
