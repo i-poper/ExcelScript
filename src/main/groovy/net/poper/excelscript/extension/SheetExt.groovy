@@ -4,7 +4,7 @@ import org.apache.poi.ss.usermodel.Cell
 import org.apache.poi.ss.usermodel.CellType
 import org.apache.poi.ss.usermodel.Row
 import org.apache.poi.ss.usermodel.Sheet
-import org.apache.poi.ss.util.SheetUtil
+import org.apache.poi.ss.util.CellUtil
 
 import net.poper.excelscript.ExcelDataCollection
 
@@ -27,9 +27,48 @@ class SheetExt {
             }
 
             getCell { int x, int y ->
-                SheetUtil.getCell( delegate, y, x )
+                def row = CellUtil.getRow( y, delegate )
+                CellUtil.getCell( row, x )
+            }
+
+            writeTable { int x, int y, Collection<Map> table ->
+                _writeTable( delegate, x, y, table )
             }
         }
+    }
+
+    static _writeTable( Sheet sheet, int x, int y, Collection<Map> table ) {
+        def header = headerList( sheet, x,y )
+        def rowNum = y + 1
+        table.eachWithIndex { data, i ->
+            header.eachWithIndex { key, j ->
+                def cell = sheet.getCell(x + j, rowNum + i ) 
+                if( i != 0 ) {
+                    cell.cellStyle = sheet.getCell( x + j, rowNum).cellStyle
+                    // cell?.cloneStyleFrom( sheet.getCell( x + j, rowNum).cellStyle ) 
+                }
+                cell.value = data[key]
+            }
+        }
+    }
+
+    /**
+     * 指定位置から右に向かって空セルまたは右端に到達するまでをヘッダ行として取得する
+     * 
+     * @param sheet 検索するシート
+     * @param x     ヘッダ行の位置
+     * @param y     ヘッダ行の位置
+     * @return  ヘッダの文字列の配列
+     */
+    static List<String> headerList( Sheet sheet, int x, int y ) {
+        def row = sheet.getRow(y)
+        def header = []
+        for( int i=x; i < row.lastCellNum ; i++ ) {
+            def cell = row.getCell(i)
+            if( !cell.text ) break
+                header << cell.text
+        }
+        return header
     }
 
     /**
@@ -70,7 +109,7 @@ class SheetExt {
             }
         }
     }
-    
+
     /**
      * セルに置換文字列があれば、マップに設定された値をセルに設定する
      * @param cell      置換対象のセル
@@ -80,10 +119,10 @@ class SheetExt {
     static replaceCell( Cell cell, Map binding ) {
         if( cell.getCellTypeEnum() == CellType.STRING ) {
             def matcher = (cell.text =~ /^\$\{(.+)\}$/)
-            if( matcher.find() ) {
+            if( matcher ) {
                 def value = binding[matcher[0][1]]
                 if( value ) {
-                    cell.cellValue = value
+                    cell.value = value
                 }
             }
         }
