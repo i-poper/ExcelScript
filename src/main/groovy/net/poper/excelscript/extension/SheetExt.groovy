@@ -6,8 +6,6 @@ import org.apache.poi.ss.usermodel.Row
 import org.apache.poi.ss.usermodel.Sheet
 import org.apache.poi.ss.util.CellUtil
 
-import net.poper.excelscript.ExcelDataCollection
-
 class SheetExt {
     static extend() {
         Sheet.metaClass {
@@ -50,7 +48,15 @@ class SheetExt {
      */
     static _getList( Sheet sheet, int x, int y ) {
         def header = headerList( sheet, x, y )
-        new ExcelDataCollection(sheet, y + 1, header)
+        tableToList(sheet, y, header)
+    }
+
+    static tableToList( Sheet sheet, int rowNum, Map header) {
+        sheet.drop( rowNum ).collect { row ->
+            header.collectEntries { k, v ->
+                [(v):row.getCell(k)]
+            }
+        }
     }
 
     /**
@@ -117,7 +123,7 @@ class SheetExt {
         if( !headers ) return null // 見つからなかったらnull
         // カラム名と値を Entry とするマップを生成
         def colmap = headers.collectEntries { [(it.columnIndex):(it.text)] }
-        new ExcelDataCollection(sheet, headers[0].row.rowNum + 1, colmap)
+        tableToList(sheet, headers[0].row.rowNum, colmap)
     }
 
     /**
