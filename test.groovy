@@ -6,7 +6,7 @@ println "-"*20
 
 def wb = loadExcel( "test.xlsx" )
 
-def list = wb[0].getList( ["ヘッダ1","ヘッダ2","ヘッダ3"] )
+def list = wb[0].getList( ["ヘッダ1","ヘッダ2","ヘッダ3"] ).findAll {it["ヘッダ1"]?.text }
 
 println "【1回目】"
 list?.each { row ->
@@ -26,6 +26,14 @@ wb.each { sheet ->
 }
 
 wb["結果"].writeTable( 0, 0, list)
+
+def table = wb[0].getList(1,5).findAll { it["head1"]?.text }
+println "【2つめのデータ】"
+table?.each { row ->
+    row.each { k,v -> println "$k=${v?.text}" }
+}
+
+wb["結果"].writeTable( 4, 2, table )
 
 wb[0].getCell(0,0).bgColor = Colors.YELLOW
 

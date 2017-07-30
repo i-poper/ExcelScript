@@ -19,6 +19,10 @@ class SheetExt {
             getList { List<String> cols ->
                 _getList( delegate, cols )
             }
+            
+            getList { int x, int y ->
+                _getList( delegate, x, y )
+            }
 
             /**
              */
@@ -36,6 +40,18 @@ class SheetExt {
             }
         }
     }
+    
+    /**
+     * 指定位置から右をヘッダ行として、データを取得する
+     * @param sheet 対象シート
+     * @param x     ヘッダの位置
+     * @param y     ヘッダの位置
+     * @return  ヘッダ以降の行のコレクション
+     */
+    static _getList( Sheet sheet, int x, int y ) {
+        def header = headerList( sheet, x, y )
+        new ExcelDataCollection(sheet, y + 1, header)
+    }
 
     /**
      * 指定位置から右をヘッダ行として、データをヘッダ行以下に設定する
@@ -50,11 +66,10 @@ class SheetExt {
         def header = headerList( sheet, x,y )
         def rowNum = y + 1
         table.eachWithIndex { data, i ->
-            header.eachWithIndex { key, j ->
-                def cell = sheet.getCell(x + j, rowNum + i ) 
+            header.each { col, key ->
+                def cell = sheet.getCell(col, rowNum + i ) 
                 if( i != 0 ) {
-                    cell.cellStyle = sheet.getCell( x + j, rowNum).cellStyle
-                    // cell?.cloneStyleFrom( sheet.getCell( x + j, rowNum).cellStyle ) 
+                    cell.cellStyle = sheet.getCell( col, rowNum).cellStyle
                 }
                 cell.value = data[key]
             }
@@ -67,15 +82,15 @@ class SheetExt {
      * @param sheet 検索するシート
      * @param x     ヘッダ行の位置
      * @param y     ヘッダ行の位置
-     * @return  ヘッダの文字列の配列
+     * @return  ヘッダの文字列を値、カラム位置をキーとした Map
      */
-    static List<String> headerList( Sheet sheet, int x, int y ) {
+    static Map<String, Integer> headerList( Sheet sheet, int x, int y ) {
         def row = sheet.getRow(y)
-        def header = []
+        def header = [:]
         for( int i=x; i < row.lastCellNum ; i++ ) {
             def cell = row.getCell(i)
-            if( !cell.text ) break
-                header << cell.text
+            if( !cell?.text ) break
+                header << [(i):(cell.text)]
         }
         return header
     }
