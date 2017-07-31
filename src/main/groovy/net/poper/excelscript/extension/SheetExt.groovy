@@ -48,11 +48,11 @@ class SheetExt {
      */
     static _getList( Sheet sheet, int x, int y ) {
         def header = headerList( sheet, x, y )
-        tableToList(sheet, y, header)
+        tableToList(sheet, y+1, header)
     }
 
     static tableToList( Sheet sheet, int rowNum, Map header) {
-        sheet.drop( rowNum ).collect { row ->
+        sheet.dropWhile { it.rowNum < rowNum }.collect { row ->
             header.collectEntries { k, v ->
                 [(v):row.getCell(k)]
             }
@@ -123,7 +123,7 @@ class SheetExt {
         if( !headers ) return null // 見つからなかったらnull
         // カラム名と値を Entry とするマップを生成
         def colmap = headers.collectEntries { [(it.columnIndex):(it.text)] }
-        tableToList(sheet, headers[0].row.rowNum, colmap)
+        tableToList(sheet, headers[0].row.rowNum+1, colmap)
     }
 
     /**
