@@ -26,6 +26,7 @@ wb.each { sheet ->
 }
 
 wb["結果"].writeTable( 0, 0, list)
+wb["結果2"].writeTable( Sheet.A1, list)
 
 def table = wb[0].getList(1,5).findAll { it["head1"]?.text }
 println "【2つめのデータ】"
@@ -35,13 +36,21 @@ table?.each { row ->
 
 wb["結果"].writeTable( 4, 2, table )
 
-wb[0].getCell(0,0).bgColor = Colors.YELLOW
+def table2 = wb[0].getList(1,5).findAll { it["head1"]?.text }
+wb["結果2"].writeTable( Sheet.E3, table2 )
+
 
 wb[0].getCell(1,0).cellValue = (double)12345678
 
 wb[0].applyTemplate(["abc":"あああ", "xxx":(4444), "date":(new Date())])
 
 wb.updateFormula()
+
+println "Cell A1 = ${wb[0].A1.text}"
+println "Cell B1 = ${wb[0].getCell(Sheet.B1)}"
+
+wb[0].B1.bgColor = Colors.YELLOW
+wb[0].A1.bgColor = Colors.GOLD
 
 wb.write("test2.xlsx")
 

@@ -4,35 +4,56 @@ import org.apache.poi.ss.usermodel.Cell
 import org.apache.poi.ss.usermodel.CellType
 import org.apache.poi.ss.usermodel.Row
 import org.apache.poi.ss.usermodel.Sheet
+import org.apache.poi.ss.util.CellReference
 import org.apache.poi.ss.util.CellUtil
 
 class SheetExt {
     static extend() {
         Sheet.metaClass {
+            'static' {
+                propertyMissing { String name ->
+                    ( name =~ /[A-Z]+\d+/ )? new CellReference( name ) : this[(name)]
+                }
+            }
+
             /**
              * 指定したカラムが揃う行のデータを取得する
              * @param cols カラム名
              * @return レコードがMapになったList。見つからなかったらnull
              */
-            getList { List<String> cols ->
-                _getList( delegate, cols )
-            }
+            getList { List<String> cols -> _getList( delegate, cols ) }
+
+            getList { CellReference ref -> _getList( delegate, ref.col, ref.row ) }
             
-            getList { int x, int y ->
-                _getList( delegate, x, y )
-            }
+            getList { int x, int y -> _getList( delegate, x, y ) }
 
             /**
              */
-            applyTemplate { Map binding ->
-                _applyTemplate( delegate, binding )
-            }
+            applyTemplate { Map binding -> _applyTemplate( delegate, binding ) }
 
+            getCell { CellReference ref -> getCell( ref.col, ref.row ) }
             getCell { int x, int y ->
                 def row = CellUtil.getRow( y, delegate )
                 CellUtil.getCell( row, x )
             }
 
+            getProperty { String name ->
+                def meta = delegate.metaClass.getMetaProperty(name)
+                if (meta) {
+                    meta.getProperty(delegate)
+                }
+                else if( name =~ /[A-Z]+\d+/ ) {
+                    getCell( new CellReference( name ) )
+                }
+                else {
+                    this[(name)]
+                }
+            }
+
+            writeTable { CellReference ref, Collection<Map> table ->
+                _writeTable( delegate, ref.col, ref.row, table )
+            }
+            
             writeTable { int x, int y, Collection<Map> table ->
                 _writeTable( delegate, x, y, table )
             }
