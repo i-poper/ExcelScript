@@ -28,6 +28,24 @@ class SheetExt {
             getList { int x, int y -> _getList( delegate, x, y ) }
 
             /**
+             * テーブルのデータを指定行から挿入する
+             */
+            insertRows { CellReference ref, int row, Collection data ->
+                _insertRows( delegate, ref.col, ref.row, row, data )
+            }
+
+            insertRows { int x, int y, int row, Collection data ->
+                _insertRows( delegate, x, y, row, data )
+            }
+
+            /**
+             * 行の削除
+             */
+            deleteRow {int start, int end -> _deleteRow( delegate, start, end ) }
+
+            deleteRow {int row -> _deleteRow( delegate, row, row ) }
+
+            /**
              */
             applyTemplate { Map binding -> _applyTemplate( delegate, binding ) }
 
@@ -56,6 +74,30 @@ class SheetExt {
             
             writeTable { int x, int y, Collection<Map> table ->
                 _writeTable( delegate, x, y, table )
+            }
+        }
+    }
+
+    /**
+     * 行の削除
+     */
+    static _deleteRow( Sheet sheet, int start, int end ) {
+        (start .. end).each { sheet.removeRow( it ) }
+        sheet.shiftRows( end + 1, sheet.lastRowNum, start - end -1 )
+    }
+    
+    /**
+     * テーブルのデータを指定行の後ろから挿入する
+     */
+    static _insertRows( Sheet sheet, int x, int y, int row, Collection<Map> table ) {
+        sheet.shiftRows(row+1, sheet.lastRowNum, table.size )
+        def header = headerList( sheet, x, y )
+        def rowNum = row
+        table.eachWithIndex { data, i ->
+            header.each { col, key ->
+                def cell = sheet.getCell(col, rowNum + i + 1 ) 
+                cell.cellStyle = sheet.getCell( col, rowNum).cellStyle
+                cell.value = data[key]
             }
         }
     }
