@@ -43,7 +43,7 @@ wb["結果"].insertRows( 0, 0, 1, list)
 
 wb[0].getCell(1,0).cellValue = (double)12345678
 
-wb[0].applyTemplate(["abc":"あああ", "xxx":(4444), "date":(new Date())])
+wb[0].applyTemplate(["abc":"あああ", "xxx":(4444), "date":(new Date()), "blank":""])
 
 wb.updateFormula()
 

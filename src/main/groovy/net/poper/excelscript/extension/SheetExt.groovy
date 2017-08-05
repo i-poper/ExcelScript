@@ -213,9 +213,8 @@ class SheetExt {
         if( cell.getCellTypeEnum() == CellType.STRING ) {
             def matcher = (cell.text =~ /^\$\{(.+)\}$/)
             if( matcher ) {
-                def value = binding[matcher[0][1]]
-                if( value ) {
-                    cell.value = value
+                if( binding.containsKey(matcher[0][1]) ) {
+                    cell.value = binding[matcher[0][1]]
                 }
             }
         }
