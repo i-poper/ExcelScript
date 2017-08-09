@@ -53,6 +53,8 @@ println "Cell B1 = ${wb[0].getCell(Sheet.B1).text}"
 wb[0].B1.bgColor = Colors.YELLOW
 wb[0].A1.bgColor = Colors.GOLD
 
+wb[0].deleteRow(11)
+
 wb.write("test2.xlsx")
 
 

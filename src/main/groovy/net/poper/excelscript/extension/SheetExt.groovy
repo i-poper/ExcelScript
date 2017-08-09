@@ -82,7 +82,10 @@ class SheetExt {
      * 行の削除
      */
     static _deleteRow( Sheet sheet, int start, int end ) {
-        (start .. end).each { sheet.removeRow( it ) }
+        (start .. end).each {
+            def row = sheet.getRow(it);
+            if(row) sheet.removeRow( row )
+        }
         sheet.shiftRows( end + 1, sheet.lastRowNum, start - end -1 )
     }
     
