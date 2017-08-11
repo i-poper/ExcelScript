@@ -25,7 +25,7 @@ class ExcelDslScriptTest extends Specification {
     @Unroll
     def "load excel file '#file'"(String file, int value1, String value2) {
         expect:
-        Workbook wb = script.loadExcel("test_data/"+file)
+        Workbook wb = script.loadExcel("test/data/"+file)
         Sheet sheet = wb.getSheetAt(0)
         value1 == sheet.getRow(0).getCell(0).getNumericCellValue()
         value2 == sheet.getRow(0).getCell(1).getStringCellValue()
@@ -39,7 +39,7 @@ class ExcelDslScriptTest extends Specification {
         @Unroll
     def "load protected excel file '#file'"(String file, String pass, int value1, String value2) {
         expect:
-        Workbook wb = script.loadExcel("test_data/"+file, pass)
+        Workbook wb = script.loadExcel("test/data/"+file, pass)
         Sheet sheet = wb.getSheetAt(0)
         value1 == sheet.getRow(0).getCell(0).getNumericCellValue()
         value2 == sheet.getRow(0).getCell(1).getStringCellValue()
