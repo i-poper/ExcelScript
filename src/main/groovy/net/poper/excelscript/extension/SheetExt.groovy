@@ -1,7 +1,6 @@
 package net.poper.excelscript.extension
 
 import org.apache.poi.ss.usermodel.Cell
-import org.apache.poi.ss.usermodel.CellStyle
 import org.apache.poi.ss.usermodel.CellType
 import org.apache.poi.ss.usermodel.Row
 import org.apache.poi.ss.usermodel.Sheet
@@ -13,7 +12,7 @@ class SheetExt {
         Sheet.metaClass {
             'static' {
                 propertyMissing { String name ->
-                    ( name =~ /[A-Z]+\d+/ )? new CellReference( name ) : this[(name)]
+                    ( name ==~ /[A-Z]+\d+/ )? new CellReference( name ) : this[(name)]
                 }
             }
 
@@ -24,8 +23,18 @@ class SheetExt {
              */
             getList { List<String> cols -> _getList( delegate, cols ) }
 
+            /**
+             * 指定したセルから右を検索し、各セルをヘッダ名称と認識してデータを取得する
+             * @param ref   セルの参照
+             * @return      レコードがMapになったList。見つからなかったらnull
+             */
             getList { CellReference ref -> _getList( delegate, ref.col, ref.row ) }
-            
+
+            /**
+             * 指定したセルから右を検索し、各セルをヘッダ名称と認識してデータを取得する
+             * @param x,y   セルの位置
+             * @return      レコードがMapになったList。見つからなかったらnull
+             */
             getList { int x, int y -> _getList( delegate, x, y ) }
 
             /**
@@ -61,7 +70,7 @@ class SheetExt {
                 if (meta) {
                     meta.getProperty(delegate)
                 }
-                else if( name =~ /[A-Z]+\d+/ ) {
+                else if( name ==~ /[A-Z]+\d+/ ) {
                     getCell( new CellReference( name ) )
                 }
                 else {
@@ -72,7 +81,7 @@ class SheetExt {
             writeTable { CellReference ref, Collection<Map> table ->
                 _writeTable( delegate, ref.col, ref.row, table )
             }
-            
+
             writeTable { int x, int y, Collection<Map> table ->
                 _writeTable( delegate, x, y, table )
             }
@@ -89,7 +98,7 @@ class SheetExt {
         }
         sheet.shiftRows( end + 1, sheet.lastRowNum, start - end -1 )
     }
-    
+
     /**
      * テーブルのデータを指定行の後ろから挿入する
      */
@@ -114,7 +123,7 @@ class SheetExt {
             }
         }
     }
-    
+
     /**
      * 指定位置から右をヘッダ行として、データを取得する
      * @param sheet 対象シート
@@ -137,7 +146,7 @@ class SheetExt {
 
     /**
      * 指定位置から右をヘッダ行として、データをヘッダ行以下に設定する
-     * 
+     *
      * @param sheet 対象シート
      * @param x     ヘッダの位置
      * @param y     ヘッダの位置
@@ -149,7 +158,7 @@ class SheetExt {
         def rowNum = y + 1
         table.eachWithIndex { data, i ->
             header.each { col, key ->
-                def cell = sheet.getCell(col, rowNum + i ) 
+                def cell = sheet.getCell(col, rowNum + i )
                 if( i != 0 ) {
                     cell.cellStyle = sheet.getCell( col, rowNum).cellStyle
                 }
@@ -160,7 +169,7 @@ class SheetExt {
 
     /**
      * 指定位置から右に向かって空セルまたは右端に到達するまでをヘッダ行として取得する
-     * 
+     *
      * @param sheet 検索するシート
      * @param x     ヘッダ行の位置
      * @param y     ヘッダ行の位置
@@ -179,7 +188,7 @@ class SheetExt {
 
     /**
      * 指定されたヘッダ文字列を含む行を探し、それ以降の行をコレクションとして返す
-     * 
+     *
      * @param sheet 検索対象のシート
      * @param cols  ヘッダの文字列
      * @return  ヘッダ以降の行のコレクション
