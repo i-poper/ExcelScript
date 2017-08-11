@@ -38,7 +38,8 @@ wb["結果"].writeTable( 4, 2, table )
 
 def table2 = wb[0].getList(1,5).findAll { it["head1"]?.text }
 wb["結果2"].writeTable( Sheet.E3, table2 )
-wb["結果"].insertRows( 0, 0, 1, list)
+wb["結果"].insertRows( 0, 0, 1, list) { key, cell -> cell.bgColor = Colors.YELLOW }
+wb["結果2"].insertRows( Sheet.A1, 1, list)
 
 
 wb[0].getCell(1,0).cellValue = (double)12345678
@@ -57,13 +58,8 @@ wb[0].deleteRow(11)
 
 wb.write("test2.xlsx")
 
-
-
 /* 
 distWb.createSheet("list",list)
 def newList = a | b | c    // ヘッダ
 "test" | "list" | "data"   // データ
-
-
-def sheet = wb.getSheetAt(0)
 */

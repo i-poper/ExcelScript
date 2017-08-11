@@ -1,6 +1,7 @@
 package net.poper.excelscript.extension
 
 import org.apache.poi.ss.usermodel.Cell
+import org.apache.poi.ss.usermodel.CellStyle
 import org.apache.poi.ss.usermodel.CellType
 import org.apache.poi.ss.usermodel.Row
 import org.apache.poi.ss.usermodel.Sheet
@@ -30,12 +31,12 @@ class SheetExt {
             /**
              * テーブルのデータを指定行から挿入する
              */
-            insertRows { CellReference ref, int row, Collection data ->
-                _insertRows( delegate, ref.col, ref.row, row, data )
+            insertRows { CellReference ref, int row, Collection data, Closure c = null ->
+                _insertRows( delegate, ref.col, ref.row, row, data, c )
             }
 
-            insertRows { int x, int y, int row, Collection data ->
-                _insertRows( delegate, x, y, row, data )
+            insertRows { int x, int y, int row, Collection data, Closure c = null ->
+                _insertRows( delegate, x, y, row, data, c )
             }
 
             /**
@@ -92,15 +93,24 @@ class SheetExt {
     /**
      * テーブルのデータを指定行の後ろから挿入する
      */
-    static _insertRows( Sheet sheet, int x, int y, int row, Collection<Map> table ) {
-        sheet.shiftRows(row+1, sheet.lastRowNum, table.size )
+    static _insertRows( Sheet sheet, int x, int y, int row, Collection<Map> table, Closure closure ) {
+        if( row != sheet.lastRowNum ) {
+            sheet.shiftRows(row+1, sheet.lastRowNum, table.size )
+        }
         def header = headerList( sheet, x, y )
         def rowNum = row
         table.eachWithIndex { data, i ->
+            Row fromRow = sheet.getRow(rowNum)
+            if( fromRow.isFormatted() ) sheet.getRow( rowNum + i + 1 ).rowStyle = fromRow.rowStyle
+            fromRow.each { Cell cell ->
+                if( cell.cellStyle ) {
+                    sheet.getCell( cell.columnIndex, rowNum + i + 1 ).cellStyle = cell.cellStyle
+                }
+            }
             header.each { col, key ->
-                def cell = sheet.getCell(col, rowNum + i + 1 ) 
-                cell.cellStyle = sheet.getCell( col, rowNum).cellStyle
+                Cell cell = sheet.getCell(col, rowNum + i + 1 )
                 cell.value = data[key]
+                closure?.call( key, cell )
             }
         }
     }
