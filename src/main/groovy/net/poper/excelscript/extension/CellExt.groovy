@@ -5,6 +5,7 @@ import org.apache.poi.ss.usermodel.CellType
 import org.apache.poi.ss.usermodel.DataFormatter
 import org.apache.poi.ss.usermodel.DateUtil
 import org.apache.poi.ss.usermodel.FillPatternType
+import org.apache.poi.ss.usermodel.IndexedColors
 import org.apache.poi.ss.util.CellUtil
 
 class CellExt {
@@ -64,9 +65,10 @@ class CellExt {
 
             getFormula { delegate.getCellFormula() }
 
-            setBgColor { c ->
-                CellUtil.setCellStyleProperty(delegate, CellUtil.FILL_FOREGROUND_COLOR, c.index)
-                CellUtil.setCellStyleProperty(delegate, CellUtil.FILL_PATTERN, FillPatternType.SOLID_FOREGROUND)
+            setBgColor { IndexedColors c ->
+                CellUtil.setCellStyleProperties(delegate,
+                    [ (CellUtil.FILL_FOREGROUND_COLOR): (c.index), 
+                        (CellUtil.FILL_PATTERN): (FillPatternType.SOLID_FOREGROUND) ])
             }
 
             setValue { value ->
