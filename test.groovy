@@ -34,12 +34,13 @@ table?.each { row ->
     row.each { k,v -> println "$k=${v?.text}" }
 }
 
-wb["結果"].writeTable( 4, 2, table )
+wb["結果3"].writeTable( 5, 2, table )
 
 def table2 = wb[0].getList(1,5).findAll { it["head1"]?.text }
-wb["結果2"].writeTable( Sheet.E3, table2 )
-wb["結果"].insertRows( 0, 0, 1, list) { key, cell -> cell.bgColor = Colors.YELLOW }
-wb["結果2"].insertRows( Sheet.A1, 1, list)
+wb["結果4"].writeTable( Sheet.B3, table2 )
+wb["結果"].postInsertRows( 0, 0, 1, list) { key, cell -> cell.bgColor = Colors.YELLOW }
+wb["結果2"].postInsertRows( Sheet.A1, 1, list)
+wb["結果5"].preInsertRows( Sheet.B2, 2, table2)
 
 
 wb[0].getCell(1,0).cellValue = (double)12345678
@@ -58,7 +59,7 @@ wb[0].deleteRow(11)
 
 wb.write("test2.xlsx")
 
-/* 
+/*
 distWb.createSheet("list",list)
 def newList = a | b | c    // ヘッダ
 "test" | "list" | "data"   // データ

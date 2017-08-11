@@ -40,12 +40,23 @@ class SheetExt {
             /**
              * テーブルのデータを指定行から挿入する
              */
-            insertRows { CellReference ref, int row, Collection data, Closure c = null ->
-                _insertRows( delegate, ref.col, ref.row, row, data, c )
+            postInsertRows { CellReference ref, int row, Collection data, Closure c = null ->
+                _postInsertRows( delegate, ref.col, ref.row, row, data, c )
             }
 
-            insertRows { int x, int y, int row, Collection data, Closure c = null ->
-                _insertRows( delegate, x, y, row, data, c )
+            postInsertRows { int x, int y, int row, Collection data, Closure c = null ->
+                _postInsertRows( delegate, x, y, row, data, c )
+            }
+
+            /**
+             * テーブルのデータを指定行から挿入する
+             */
+            preInsertRows { CellReference ref, int row, Collection data, Closure c = null ->
+                _preInsertRows( delegate, ref.col, ref.row, row, data, c )
+            }
+
+            preInsertRows { int x, int y, int row, Collection data, Closure c = null ->
+                _preInsertRows( delegate, x, y, row, data, c )
             }
 
             /**
@@ -78,12 +89,12 @@ class SheetExt {
                 }
             }
 
-            writeTable { CellReference ref, Collection<Map> table ->
-                _writeTable( delegate, ref.col, ref.row, table )
+            writeTable { CellReference ref, Collection<Map> table, Closure c = null  ->
+                _writeTable( delegate, ref.col, ref.row, table, c )
             }
 
-            writeTable { int x, int y, Collection<Map> table ->
-                _writeTable( delegate, x, y, table )
+            writeTable { int x, int y, Collection<Map> table, Closure c = null ->
+                _writeTable( delegate, x, y, table, c )
             }
         }
     }
@@ -100,25 +111,39 @@ class SheetExt {
     }
 
     /**
-     * テーブルのデータを指定行の後ろから挿入する
+     * テーブルのデータを指定行の前に挿入する
      */
-    static _insertRows( Sheet sheet, int x, int y, int row, Collection<Map> table, Closure closure ) {
+    static _preInsertRows( Sheet sheet, int x, int y, int row, Collection<Map> table, Closure closure ) {
+        sheet.shiftRows(row, sheet.lastRowNum, table.size )
+        def header = headerList( sheet, x, y )
+        _writeList( sheet, table, header, row + table.size, row, closure )
+    }
+
+    /**
+     * テーブルのデータを指定行の後ろに挿入する
+     */
+    static _postInsertRows( Sheet sheet, int x, int y, int row, Collection<Map> table, Closure closure ) {
         if( row != sheet.lastRowNum ) {
             sheet.shiftRows(row+1, sheet.lastRowNum, table.size )
         }
         def header = headerList( sheet, x, y )
-        def rowNum = row
+        _writeList( sheet, table, header, row , row + 1, closure )
+    }
+
+    static _writeList( Sheet sheet, Collection<Map> table, def header, int fromRowNum, int rowNum, Closure closure ) {
         table.eachWithIndex { data, i ->
-            Row fromRow = sheet.getRow(rowNum)
-            if( fromRow.isFormatted() ) sheet.getRow( rowNum + i + 1 ).rowStyle = fromRow.rowStyle
+            Row fromRow = sheet.getRow(fromRowNum)
+            if( fromRow.isFormatted() ) sheet.getRow( rowNum + i ).rowStyle = fromRow.rowStyle
             fromRow.each { Cell cell ->
                 if( cell.cellStyle ) {
-                    sheet.getCell( cell.columnIndex, rowNum + i + 1 ).cellStyle = cell.cellStyle
+                    sheet.getCell( cell.columnIndex, rowNum + i ).cellStyle = cell.cellStyle
                 }
             }
             header.each { col, key ->
-                Cell cell = sheet.getCell(col, rowNum + i + 1 )
-                cell.value = data[key]
+                Cell cell = sheet.getCell(col, rowNum + i )
+                if( data.containsKey( key ) ) {
+                    cell.value = data[key]
+                }
                 closure?.call( key, cell )
             }
         }
@@ -153,18 +178,10 @@ class SheetExt {
      * @param table 設定するデータ Mapが１レコードとなったコレクション
      * @return  なし
      */
-    static _writeTable( Sheet sheet, int x, int y, Collection<Map> table ) {
+    static _writeTable( Sheet sheet, int x, int y, Collection<Map> table, Closure closure ) {
         def header = headerList( sheet, x,y )
         def rowNum = y + 1
-        table.eachWithIndex { data, i ->
-            header.each { col, key ->
-                def cell = sheet.getCell(col, rowNum + i )
-                if( i != 0 ) {
-                    cell.cellStyle = sheet.getCell( col, rowNum).cellStyle
-                }
-                cell.value = data[key]
-            }
-        }
+        _writeList( sheet, table, header, y + 1 , y + 1, closure )
     }
 
     /**
