@@ -38,7 +38,7 @@ wb["結果3"].writeTable( 5, 2, table )
 
 def table2 = wb[0].getList(1,5).findAll { it["head1"]?.text }
 wb["結果4"].writeTable( Sheet.B3, table2 )
-wb["結果"].postInsertRows( 0, 0, 1, list) { key, cell -> cell.bgColor = Colors.YELLOW }
+wb["結果"].postInsertRows( 0, 0, 1, list) { cell -> cell.bgColor = Colors.YELLOW }
 wb["結果2"].postInsertRows( Sheet.A1, 1, list)
 wb["結果5"].preInsertRows( Sheet.B2, 2, table2)
 

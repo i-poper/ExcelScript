@@ -131,6 +131,23 @@ class SheetExt {
     }
 
     static _writeList( Sheet sheet, Collection<Map> table, def header, int fromRowNum, int rowNum, Closure closure ) {
+        Closure c
+        if( closure ) {
+            switch ( closure.getMaximumNumberOfParameters() ) {
+                case 0:
+                    c = { cell, row, key -> closure() }
+                    break
+                case 1:
+                    c = { cell, row, key -> closure(cell) }
+                    break;
+                case 2:
+                    c = { cell, row, key -> closure(cell, row) }
+                    break;
+                default:
+                    c = { cell, row, key -> closure(cell, row, key) }
+                    break;
+            }
+        }
         table.eachWithIndex { data, i ->
             Row fromRow = sheet.getRow(fromRowNum)
             if( fromRow.isFormatted() ) sheet.getRow( rowNum + i ).rowStyle = fromRow.rowStyle
@@ -144,7 +161,7 @@ class SheetExt {
                 if( data.containsKey( key ) ) {
                     cell.value = data[key]
                 }
-                closure?.call( key, cell )
+                c?.call( cell, data, key )
             }
         }
     }
