@@ -40,18 +40,27 @@ class SheetExt {
             /**
              * テーブルのデータを指定行から挿入する
              */
-            postInsertRows { CellReference ref, int row, Collection data, Closure c = null ->
+            postInsert { CellReference ref, int row, Collection data, Closure c = null ->
                 _postInsertRows( delegate, ref.col, ref.row, row, data, c )
             }
 
-            postInsertRows { int x, int y, int row, Collection data, Closure c = null ->
+            postInsert { int x, int y, int row, Collection data, Closure c = null ->
                 _postInsertRows( delegate, x, y, row, data, c )
             }
 
             /**
              * テーブルのデータを指定行から挿入する
              */
-            preInsertRows { CellReference ref, int row, Collection data, Closure c = null ->
+            preInsert { CellReference ref, Collection data, Closure c = null ->
+                // ヘッダ行の次の行から挿入
+                _preInsertRows( delegate, ref.col, ref.row, ref.row + 1, data, c )
+            }
+
+            preInsert { int x, int y, Collection data, Closure c = null ->
+                _preInsertRows( delegate, x, y, y+1, data, c )
+            }
+
+            preInsert { CellReference ref, int row, Collection data, Closure c = null ->
                 _preInsertRows( delegate, ref.col, ref.row, row, data, c )
             }
 
@@ -88,14 +97,6 @@ class SheetExt {
                     this[(name)]
                 }
             }
-
-            writeTable { CellReference ref, Collection<Map> table, Closure c = null  ->
-                _writeTable( delegate, ref.col, ref.row, table, c )
-            }
-
-            writeTable { int x, int y, Collection<Map> table, Closure c = null ->
-                _writeTable( delegate, x, y, table, c )
-            }
         }
     }
 
@@ -112,6 +113,14 @@ class SheetExt {
 
     /**
      * テーブルのデータを指定行の前に挿入する
+     *
+     * @param sheet 対象シート
+     * @param x     ヘッダの位置
+     * @param y     ヘッダの位置
+     * @param row   挿入する行の位置
+     * @param table 設定するデータ Mapが１レコードとなったコレクション
+     * @param closure セル単位に行う処理。引数は順に Cell, tableの対象の行のレコード, セルのヘッダ。
+     * @return  なし
      */
     static _preInsertRows( Sheet sheet, int x, int y, int row, Collection<Map> table, Closure closure ) {
         sheet.shiftRows(row, sheet.lastRowNum, table.size )
@@ -121,6 +130,13 @@ class SheetExt {
 
     /**
      * テーブルのデータを指定行の後ろに挿入する
+     *
+     * @param sheet 対象シート
+     * @param x     ヘッダの位置
+     * @param y     ヘッダの位置
+     * @param row   挿入する行の位置
+     * @param table 設定するデータ Mapが１レコードとなったコレクション
+     * @param closure セル単位に行う処理。引数は順に Cell, tableの対象の行のレコード, セルのヘッダ。
      */
     static _postInsertRows( Sheet sheet, int x, int y, int row, Collection<Map> table, Closure closure ) {
         if( row != sheet.lastRowNum ) {
@@ -184,21 +200,6 @@ class SheetExt {
                 [(v):row.getCell(k)]
             }
         }
-    }
-
-    /**
-     * 指定位置から右をヘッダ行として、データをヘッダ行以下に設定する
-     *
-     * @param sheet 対象シート
-     * @param x     ヘッダの位置
-     * @param y     ヘッダの位置
-     * @param table 設定するデータ Mapが１レコードとなったコレクション
-     * @return  なし
-     */
-    static _writeTable( Sheet sheet, int x, int y, Collection<Map> table, Closure closure ) {
-        def header = headerList( sheet, x,y )
-        def rowNum = y + 1
-        _writeList( sheet, table, header, y + 1 , y + 1, closure )
     }
 
     /**

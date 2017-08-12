@@ -25,8 +25,8 @@ wb.each { sheet ->
 	}
 }
 
-wb["結果"].writeTable( 0, 0, list)
-wb["結果2"].writeTable( Sheet.A1, list)
+wb["結果"].preInsert( 0, 0, list)
+wb["結果2"].preInsert( Sheet.A1, list)
 
 def table = wb[0].getList(1,5).findAll { it["head1"]?.text }
 println "【2つめのデータ】"
@@ -34,13 +34,13 @@ table?.each { row ->
     row.each { k,v -> println "$k=${v?.text}" }
 }
 
-wb["結果3"].writeTable( 5, 2, table )
+wb["結果3"].preInsert( 5, 2, table )
 
 def table2 = wb[0].getList(1,5).findAll { it["head1"]?.text }
-wb["結果4"].writeTable( Sheet.B3, table2 )
-wb["結果"].postInsertRows( 0, 0, 1, list) { cell -> cell.bgColor = Colors.YELLOW }
-wb["結果2"].postInsertRows( Sheet.A1, 1, list)
-wb["結果5"].preInsertRows( Sheet.B2, 2, table2)
+wb["結果4"].preInsert( Sheet.B3, table2 )
+wb["結果"].postInsert( 0, 0, 1, list) { cell -> cell.bgColor = Colors.YELLOW }
+wb["結果2"].postInsert( Sheet.A1, 1, list)
+wb["結果5"].preInsert( Sheet.B2, 2, table2)
 
 
 wb[0].getCell(1,0).cellValue = (double)12345678
