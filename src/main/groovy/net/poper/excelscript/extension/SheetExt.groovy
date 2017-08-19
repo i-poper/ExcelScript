@@ -64,7 +64,7 @@ class SheetExt {
                 _preInsertRows( delegate, ref.col, ref.row, row, data, c )
             }
 
-            preInsertRows { int x, int y, int row, Collection data, Closure c = null ->
+            preInsert { int x, int y, int row, Collection data, Closure c = null ->
                 _preInsertRows( delegate, x, y, row, data, c )
             }
 
