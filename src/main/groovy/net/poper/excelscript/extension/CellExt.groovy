@@ -3,7 +3,6 @@ package net.poper.excelscript.extension
 import org.apache.poi.ss.usermodel.Cell
 import org.apache.poi.ss.usermodel.CellType
 import org.apache.poi.ss.usermodel.DataFormatter
-import org.apache.poi.ss.usermodel.DateUtil
 import org.apache.poi.ss.usermodel.FillPatternType
 import org.apache.poi.ss.usermodel.IndexedColors
 import org.apache.poi.ss.util.CellUtil
@@ -25,24 +24,22 @@ class CellExt {
                 break
 
             case CellType.ERROR:
-                cell.cellValue = value.errorCellValue
+                cell.cellErrorValue = value.errorCellValue
                 break
 
             case CellType.FORMULA:
-                cell.cellValue = value.formula
+                cell.cellFormula = value.formula
                 break
 
             case CellType.NUMERIC:
-                if( DateUtil.isCellDateFormatted( cell )) {
-                    cell.cellValue = value.date
-                }
-                else {
-                    cell.cellValue = value.num
-                }
+                cell.cellValue = value.num
                 break
 
             case CellType._NONE:
             case CellType.BLANK:
+                cell.cellValue = null
+                break;
+
             case CellType.STRING:
                 cell.cellValue = value.stringCellValue
                 break
@@ -67,7 +64,7 @@ class CellExt {
 
             setBgColor { IndexedColors c ->
                 CellUtil.setCellStyleProperties(delegate,
-                    [ (CellUtil.FILL_FOREGROUND_COLOR): (c.index), 
+                    [ (CellUtil.FILL_FOREGROUND_COLOR): (c.index),
                         (CellUtil.FILL_PATTERN): (FillPatternType.SOLID_FOREGROUND) ])
             }
 
