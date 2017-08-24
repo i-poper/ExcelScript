@@ -15,18 +15,6 @@ class WorkbookExtTest extends Specification {
     }
 
     @Unroll
-    def "get Sheet at #index"( int index, String name ) {
-        expect:
-        wb[index].sheetName == name
-
-        where:
-        index | name
-        0     | "Sheet1"
-        1     | "Sheet2"
-        2     | "Sheet3"
-    }
-
-    @Unroll
     def "get Sheet by Name (#name)"( int index, String name ) {
         expect:
         wb.get(name) == wb[(index)]

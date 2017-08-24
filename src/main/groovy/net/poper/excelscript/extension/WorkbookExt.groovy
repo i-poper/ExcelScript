@@ -28,11 +28,6 @@ class WorkbookExt {
             }
                         
             /**
-             * インデックスを指定して Sheet を取得
-             */
-            get { int index -> delegate.getSheetAt(index) }
-
-            /**
              * 名前で Sheet を取得
              */
             get { String name -> delegate.getSheet( name ) }
