@@ -17,10 +17,10 @@ class CellExtTest extends Specification {
     def setup() {
         WorkbookExt.extend()
         CellExt.extend()
-        wb = new XSSFWorkbook() as Workbook
+        wb = Workbook.createXlsx()
         wb.createSheet("a")
         wb.createSheet("b")
-        Sheet sheet = wb.getSheet("a")
+        Sheet sheet = wb.a
         [
             { Cell cell -> cell.setCellValue(true) },
             { Cell cell -> cell.setCellErrorValue(FormulaError.DIV0.code) },

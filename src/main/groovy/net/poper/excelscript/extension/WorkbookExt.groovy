@@ -1,10 +1,17 @@
 package net.poper.excelscript.extension
 
 import org.apache.poi.ss.usermodel.Workbook
+import org.apache.poi.hssf.usermodel.HSSFWorkbook
+import org.apache.poi.xssf.usermodel.XSSFWorkbook
 
 class WorkbookExt {
     static extend() {
         Workbook.metaClass {
+            'static' {
+                createXlsx { new XSSFWorkbook() as Workbook }
+                createXls { new HSSFWorkbook() as Workbook }
+            }
+
             write { String filename ->
                 def o = new FileOutputStream(filename)
                 try {
