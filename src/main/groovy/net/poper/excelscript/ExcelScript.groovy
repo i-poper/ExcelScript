@@ -46,6 +46,7 @@ class ExcelScript {
      * POIのオブジェクトにExcel編集に便利なメソッドを追加する
      */
     void poiExtension() {
+        ExpandoMetaClass.enableGlobally()
         WorkbookExt.extend()
         SheetExt.extend()
         CellExt.extend()
