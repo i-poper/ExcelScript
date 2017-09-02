@@ -13,13 +13,13 @@ import spock.lang.Specification
 import spock.lang.Unroll
 
 class CellExtTest extends Specification {
-    Workbook wb
-    def setup() {
+    static Workbook wb
+    def setupSpec() {
+        ExpandoMetaClass.enableGlobally()
         WorkbookExt.extend()
         CellExt.extend()
         wb = Workbook.createXlsx()
-        wb.createSheet("a")
-        wb.createSheet("b")
+        ["a", "b", "c"].each { wb.createSheet(it) }
         Sheet sheet = wb.a
         [
             { Cell cell -> cell.setCellValue(true) },

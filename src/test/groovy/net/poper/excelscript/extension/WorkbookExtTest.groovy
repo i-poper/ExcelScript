@@ -8,8 +8,8 @@ import spock.lang.Specification
 import spock.lang.Unroll
 
 class WorkbookExtTest extends Specification {
-    Workbook wb
-    def setup() {
+    static Workbook wb
+    def setupSpec() {
         WorkbookExt.extend()
         wb = WorkbookFactory.create( new FileInputStream("test/data/test1-1.xls"))
     }
