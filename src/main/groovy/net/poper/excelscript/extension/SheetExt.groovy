@@ -97,6 +97,11 @@ class SheetExt {
                     this[(name)]
                 }
             }
+
+            setSheetName { String name ->
+                def wb = delegate.workbook
+                wb.setSheetName( wb.getSheetIndex( delegate ), name )
+            }
         }
     }
 

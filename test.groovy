@@ -57,6 +57,9 @@ wb[0].A1.bgColor = Colors.GOLD
 
 wb[0].deleteRow(11)
 
+println "${wb[0].sheetName} -> newname"
+wb[0].sheetName = "newname"
+
 wb.write("test2.xlsx")
 
 /*
