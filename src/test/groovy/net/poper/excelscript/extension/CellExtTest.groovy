@@ -63,4 +63,17 @@ class CellExtTest extends Specification {
         // 5   | CellType.BLANK
         6   | CellType.STRING
     }
+
+    @Unroll
+    def "set cell value #row"(int row, def value, CellType expect ) {
+        expect:
+        Cell toCell = getCell( wb[2], row, 0)
+        CellExt._setValue( toCell, value )
+        toCell.cellTypeEnum == expect
+
+        where:
+        row | value  | expect
+        0   | (int)1 | CellType.NUMERIC
+        1   | "test" | CellType.STRING
+    }
 }
