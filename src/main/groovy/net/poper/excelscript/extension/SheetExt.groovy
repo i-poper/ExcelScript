@@ -110,7 +110,7 @@ class SheetExt {
      */
     static _deleteRow( Sheet sheet, int start, int end ) {
         (start .. end).each {
-            def row = sheet.getRow(it);
+            def row = CellUtil.getRow(it, sheet);
             if(row) sheet.removeRow( row )
         }
         sheet.shiftRows( end + 1, sheet.lastRowNum, start - end -1 )
@@ -144,7 +144,7 @@ class SheetExt {
      * @param closure セル単位に行う処理。引数は順に Cell, tableの対象の行のレコード, セルのヘッダ。
      */
     static _postInsertRows( Sheet sheet, int x, int y, int row, Collection<Map> table, Closure closure ) {
-        if( row != sheet.lastRowNum ) {
+        if( row < sheet.lastRowNum ) {
             sheet.shiftRows(row+1, sheet.lastRowNum, table.size )
         }
         def header = headerList( sheet, x, y )
@@ -170,8 +170,8 @@ class SheetExt {
             }
         }
         table.eachWithIndex { data, i ->
-            Row fromRow = sheet.getRow(fromRowNum)
-            if( fromRow.isFormatted() ) sheet.getRow( rowNum + i ).rowStyle = fromRow.rowStyle
+            Row fromRow = CellUtil.getRow(fromRowNum, sheet)
+            if( fromRow.isFormatted() ) CellUtil.getRow( rowNum + i, sheet ).rowStyle = fromRow.rowStyle
             fromRow.each { Cell cell ->
                 if( cell.cellStyle ) {
                     sheet.getCell( cell.columnIndex, rowNum + i ).cellStyle = cell.cellStyle
@@ -216,7 +216,7 @@ class SheetExt {
      * @return  ヘッダの文字列を値、カラム位置をキーとした Map
      */
     static Map<String, Integer> headerList( Sheet sheet, int x, int y ) {
-        def row = sheet.getRow(y)
+        def row = CellUtil.getRow(y, sheet)
         def header = [:]
         for( int i=x; i < row.lastCellNum ; i++ ) {
             def cell = row.getCell(i)
