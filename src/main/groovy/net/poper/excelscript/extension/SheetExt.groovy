@@ -174,7 +174,13 @@ class SheetExt {
             if( fromRow.isFormatted() ) CellUtil.getRow( rowNum + i, sheet ).rowStyle = fromRow.rowStyle
             fromRow.each { Cell cell ->
                 if( cell.cellStyle ) {
-                    sheet.getCell( cell.columnIndex, rowNum + i ).cellStyle = cell.cellStyle
+                    def toCell = sheet.getCell( cell.columnIndex, rowNum + i )
+                    toCell.cellStyle = cell.cellStyle
+                    // セルのタイプが式か？
+                    if( cell.cellTypeEnum == CellType.FORMULA ) {
+                        // 式中の参照を書き換えてコピーする
+                        cell.copyFormula( toCell )
+                    }
                 }
             }
             header.each { col, key ->

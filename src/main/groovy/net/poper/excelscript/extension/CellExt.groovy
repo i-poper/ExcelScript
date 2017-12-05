@@ -1,5 +1,8 @@
 package net.poper.excelscript.extension
 
+import org.apache.poi.ss.formula.ptg.AreaPtgBase
+import org.apache.poi.ss.formula.ptg.Ptg
+import org.apache.poi.ss.formula.ptg.RefPtgBase
 import org.apache.poi.ss.usermodel.Cell
 import org.apache.poi.ss.usermodel.CellType
 import org.apache.poi.ss.usermodel.DataFormatter
@@ -28,7 +31,7 @@ class CellExt {
                 break
 
             case CellType.FORMULA:
-                cell.cellFormula = value.formula
+                _copyFormula( value, cell )
                 break
 
             case CellType.NUMERIC:
@@ -46,6 +49,50 @@ class CellExt {
         }
     }
 
+    static void _copyFormula( Cell from, Cell to ) {
+        // セルの移動差分を算出
+        def diffCol = from.columnIndex - to.columnIndex
+        def diffRow = from.row.rowNum - to.row.rowNum
+
+        // コピー元のセルの数式のPTG(Parse ThinG)を取得
+        def parser = from.sheet.workbook.getFormulaParser()
+        Ptg[] ptgs = parser( from.cellFormula )
+
+        // PTG 中の相対セル参照している部分を書換えたリストを生成
+        ptgs = ptgs.collect {
+            if( it instanceof RefPtgBase ) {
+                // 参照PTGの場合
+                if( it.isColRelative() ) {
+                    // カラムが相対参照の場合、参照位置を書換える
+                    it.column -= diffCol
+                }
+                if( it.isRowRelative() ) {
+                    // 行が相対参照の場合、参照位置を書換える
+                    it.row -= diffRow
+                }
+            }
+            else if( it instanceof AreaPtgBase ) {
+                // 領域を表すPTGの場合
+                AreaPtgBase ptg = it
+                if( ptg.isFirstColRelative() ) {
+                    ptg.firstColumn -= diffCol
+                }
+                if( ptg.isLastColRelative() ) {
+                    ptg.lastColumn -= diffCol
+                }
+                if( ptg.isFirstRowRelative() ) {
+                    ptg.firstRow -= diffRow
+                }
+                if( ptg.isLastRowRelative() ) {
+                    ptg.lastRow -= diffRow
+                }
+            }
+            it
+        }
+        // PTGから数式の文字列を生成
+        def renderer = to.sheet.workbook.getFormulaRenderer()
+        to.cellFormula = renderer( ptgs )
+    }
 
     static extend() {
         Cell.metaClass {
@@ -70,6 +117,10 @@ class CellExt {
 
             setValue { value ->
                 _setValue( delegate, value )
+            }
+
+            copyFormula { Cell to ->
+                _copyFormula( delegate, to )
             }
         }
     }

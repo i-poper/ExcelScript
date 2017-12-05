@@ -1,10 +1,30 @@
 package net.poper.excelscript.extension
 
+import org.apache.poi.hssf.usermodel.HSSFEvaluationWorkbook;
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
+import org.apache.poi.xssf.usermodel.XSSFEvaluationWorkbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.apache.poi.ss.formula.FormulaParser;
+import org.apache.poi.ss.formula.FormulaParsingWorkbook;
+import org.apache.poi.ss.formula.FormulaRenderer;
+import org.apache.poi.ss.formula.FormulaRenderingWorkbook;
+import org.apache.poi.ss.formula.FormulaType;
+import org.apache.poi.ss.formula.ptg.Ptg;
 import org.apache.poi.ss.usermodel.Workbook
-import org.apache.poi.hssf.usermodel.HSSFWorkbook
-import org.apache.poi.xssf.usermodel.XSSFWorkbook
 
 class WorkbookExt {
+    static getWorkbookForFormula(workbook) {
+        if( workbook instanceof HSSFWorkbook ) {
+            return HSSFEvaluationWorkbook.create( (HSSFWorkbook)workbook )
+        }
+        else if( workbook instanceof XSSFWorkbook ) {
+            return  XSSFEvaluationWorkbook.create( (XSSFWorkbook)workbook )
+        }
+        else {
+            throw new UnsupportedOperationException( workbook.getClass().getName() )
+        }
+    }
+    
     static extend() {
         Workbook.metaClass {
             'static' {
@@ -44,6 +64,22 @@ class WorkbookExt {
              */
             updateFormula { ->
                 delegate.getCreationHelper().createFormulaEvaluator().evaluateAll()
+            }
+
+            /**
+             * 数式のパーサーを返す
+             */
+            getFormulaParser { ->
+                FormulaParsingWorkbook wb = getWorkbookForFormula( delegate )
+                return { formula -> FormulaParser.parse(formula, wb, FormulaType.CELL, -1) }
+            }
+
+            /**
+             * 数式のレンダラーを返す
+             */
+            getFormulaRenderer { ->
+                FormulaRenderingWorkbook wb = getWorkbookForFormula( delegate )
+                return { ptgs -> FormulaRenderer.toFormulaString(book, ptgs) }
             }
         }
     }

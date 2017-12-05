@@ -24,7 +24,7 @@ class CellExtTest extends Specification {
         [
             { Cell cell -> cell.setCellValue(true) },
             { Cell cell -> cell.setCellErrorValue(FormulaError.DIV0.code) },
-            { Cell cell -> cell.setCellFormula("true") },
+            { Cell cell -> cell.setCellFormula("TRUE") },
             { Cell cell -> cell.setCellValue(10.2D) },
             { Cell cell -> cell.setCellValue(new Date()) },
             { Cell cell -> },
@@ -42,13 +42,14 @@ class CellExtTest extends Specification {
 
     @Unroll
     def "set cell value from cell(#row:#expect)"( int row, CellType expect ) {
-        expect:
+        setup:
         Row from = CellUtil.getRow( row, wb[0] )
         Row to = CellUtil.getRow( row, wb[1] )
         Cell fromCell = CellUtil.getCell( from, 0 )
         Cell toCell = CellUtil.getCell(to, 0)
         CellExt.setCellTypeValue(toCell, fromCell)
 
+        expect:
         toCell.cellTypeEnum == expect
 
         where:
@@ -58,17 +59,17 @@ class CellExtTest extends Specification {
         2   | CellType.FORMULA
         3   | CellType.NUMERIC
         4   | CellType.NUMERIC
-        // 何故かsetCellTypeValueを呼び出すとClassNotLoadedExceptionが発生してしまうようなのでコメントアウト
-        // Spock,JUnitを使用していない場合は上記Exceptionは発生しない。
-        // 5   | CellType.BLANK
+        5   | CellType.BLANK
         6   | CellType.STRING
     }
 
     @Unroll
     def "set cell value #row"(int row, def value, CellType expect ) {
-        expect:
+        setup:
         Cell toCell = getCell( wb[2], row, 0)
         CellExt._setValue( toCell, value )
+
+        expect:
         toCell.cellTypeEnum == expect
 
         where:
