@@ -19,7 +19,7 @@ class CellExtTest extends Specification {
         WorkbookExt.extend()
         CellExt.extend()
         wb = Workbook.createXlsx()
-        ["a", "b", "c"].each { wb.createSheet(it) }
+        ["a", "b", "c", "d"].each { wb.createSheet(it) }
         Sheet sheet = wb.a
         [
             { Cell cell -> cell.setCellValue(true) },
@@ -76,5 +76,23 @@ class CellExtTest extends Specification {
         row | value  | expect
         0   | (int)1 | CellType.NUMERIC
         1   | "test" | CellType.STRING
+    }
+
+    @Unroll
+    def "copy FormulaCell (#fromRow,#fromCol)"(int fromRow, int fromCol, String formula,
+                           int toRow, toCol, String expect ) {
+    setup:
+    Cell fromCell = getCell( wb[3], fromRow, fromCol )
+    Cell toCell = getCell( wb[3], toRow, toCol )
+    fromCell.setCellFormula( formula )
+    fromCell.copyFormula( toCell )
+
+    expect:
+    toCell.getCellFormula() == expect
+
+    where:
+    fromRow | fromCol | formula        | toRow | toCol || expect
+    10      | 10      | "N10+N11"      | 5     | 5     || "I5+I6"
+    11      | 10      | "SUM(N10:N11)" | 6     | 5     || "SUM(I5:I6)"
     }
 }
