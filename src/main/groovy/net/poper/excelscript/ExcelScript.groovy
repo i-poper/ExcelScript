@@ -13,7 +13,8 @@ class ExcelScript {
     
     static main(args) {
         if( args.length < 1 ) {
-            System.exit(status:1)
+            println "usage: excelscript <script> <args ...>"
+            System.exit(1)
         }
         def excelScript = new ExcelScript()
         excelScript.scriptFile = args[0]
