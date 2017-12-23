@@ -14,7 +14,14 @@ class SheetExtTest extends Specification {
         CellExt.extend()
         SheetExt.extend()
         wb = Workbook.createXlsx()
-        ["a", "b", "c", "d"].each { wb.createSheet(it) }
+    }
+
+    def setup() {
+        wb.createSheet( "a" )
+    }
+
+    def cleanup() {
+        wb.removeSheetAt(0)
     }
 
     def "rename sheet"() {
@@ -25,5 +32,52 @@ class SheetExtTest extends Specification {
     expect:
     sheet.sheetName == "test"
     sheet == wb["test"]
+    }
+
+    def "delete last row"() {
+    setup:
+    Sheet sheet = wb["a"]
+    (0 .. 3).each { sheet.createRow(it) }
+    sheet.deleteRow(3)
+
+    expect:
+    sheet.getRow(3) == null
+    sheet.lastRowNum == 2
+    }
+
+    def "delete one of rows which is at intervals"() {
+    setup:
+    Sheet sheet = wb["a"]
+    [ 0, 1, 2, 4 ].each { sheet.createRow(it) }
+    sheet.deleteRow(2)
+
+    expect:
+    sheet.getRow(2) == null
+    sheet.lastRowNum == 3
+    }
+
+    def "delete last rows"() {
+    setup:
+    Sheet sheet = wb["a"]
+    (0 .. 5).each { sheet.createRow(it) }
+    sheet.deleteRow(3, 5)
+
+    expect:
+    sheet.getRow(3) == null
+    sheet.getRow(4) == null
+    sheet.getRow(5) == null
+    sheet.lastRowNum == 2
+    }
+
+    def "delete some one of rows which is at intervals"() {
+    setup:
+    Sheet sheet = wb["a"]
+    [ 0, 2, 4, 6 ].each { sheet.createRow(it) }
+    sheet.deleteRow(4, 2)
+
+    expect:
+    sheet.getRow(1) == null
+    sheet.getRow(2) == null
+    sheet.lastRowNum == 3
     }
 }

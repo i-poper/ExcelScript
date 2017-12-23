@@ -110,10 +110,12 @@ class SheetExt {
      */
     static _deleteRow( Sheet sheet, int start, int end ) {
         (start .. end).each {
-            def row = CellUtil.getRow(it, sheet);
+            def row = sheet.getRow(it);
             if(row) sheet.removeRow( row )
         }
-        sheet.shiftRows( end + 1, sheet.lastRowNum, start - end -1 )
+        def (st,ed) = (end>start)? new Tuple(start,end): new Tuple(end,start)
+        if( ed >= sheet.lastRowNum ) return
+        sheet.shiftRows( ed + 1, sheet.lastRowNum, st - ed -1 )
     }
 
     /**
