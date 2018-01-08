@@ -38,8 +38,13 @@ class ExcelScript {
         config.scriptBaseClass = 'net.poper.excelscript.ExcelDslScript'
         config.addCompilationCustomizers(importCustomizer)
 
+        // スクリプトファイルのフォルダをクラスパスに追加する
+        def classPath = config.classpath
+        def scriptFileObj = new File(scriptFile)
+        config.classpathList = classPath + [scriptFileObj.parent?:"."]
+
         def shell = new GroovyShell(this.class.classLoader, binding, config)
-        def script = shell.parse(new File(scriptFile))
+        def script = shell.parse(scriptFileObj)
         def result = script.run()
     }
         

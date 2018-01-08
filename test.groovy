@@ -62,8 +62,12 @@ wb[0].sheetName = "newname"
 
 wb.write("test2.xlsx")
 
-/*
-distWb.createSheet("list",list)
-def newList = a | b | c    // ヘッダ
-"test" | "list" | "data"   // データ
-*/
+Module.print()
+
+// list = MapList.create {
+//     a       | b        | c
+//     "test"  | "list"   | "data"
+//     "test2" | "list2"  | "data2"
+// }
+
+// println list
