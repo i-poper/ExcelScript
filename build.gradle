@@ -24,6 +24,7 @@ repositories {
 }
 
 mainClassName = "net.poper.excelscript.ExcelScript"
+applicationName = "excelscript"
 
 // In this section you declare the dependencies for your production and test code
 dependencies {
