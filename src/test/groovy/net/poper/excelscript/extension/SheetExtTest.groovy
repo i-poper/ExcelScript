@@ -45,7 +45,7 @@ class SheetExtTest extends Specification {
     sheet.lastRowNum == 2
     }
 
-    def "delete one of rows which is at intervals"() {
+    def "delete one of the rows which is at intervals"() {
     setup:
     Sheet sheet = wb["a"]
     [ 0, 1, 2, 4 ].each { sheet.createRow(it) }
@@ -69,7 +69,7 @@ class SheetExtTest extends Specification {
     sheet.lastRowNum == 2
     }
 
-    def "delete some one of rows which is at intervals"() {
+    def "delete some of the rows which is at intervals"() {
     setup:
     Sheet sheet = wb["a"]
     [ 0, 2, 4, 6 ].each { sheet.createRow(it) }
