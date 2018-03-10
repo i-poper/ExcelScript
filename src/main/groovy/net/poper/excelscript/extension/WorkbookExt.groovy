@@ -11,6 +11,7 @@ import org.apache.poi.ss.formula.FormulaRenderingWorkbook;
 import org.apache.poi.ss.formula.FormulaType;
 import org.apache.poi.ss.formula.ptg.Ptg;
 import org.apache.poi.ss.usermodel.Workbook
+import org.apache.poi.ss.usermodel.WorkbookFactory
 
 class WorkbookExt {
     static getWorkbookForFormula(workbook) {
@@ -24,12 +25,18 @@ class WorkbookExt {
             throw new UnsupportedOperationException( workbook.getClass().getName() )
         }
     }
-    
+
     static extend() {
         Workbook.metaClass {
             'static' {
                 createXlsx { new XSSFWorkbook() as Workbook }
                 createXls { new HSSFWorkbook() as Workbook }
+                loadExcel { String filename ->
+                    WorkbookFactory.create( new File( filename ) )
+                }
+                loadExcel { String filename, String passwd ->
+                    WorkbookFactory.create( new File( filename ), passwd )
+                }
             }
 
             write { String filename ->
