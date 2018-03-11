@@ -26,6 +26,15 @@ class WorkbookExt {
         }
     }
 
+    /**
+     * ワークブックをファイルへ出力
+     */
+    static _write( workbook, filename ) {
+        new File(filename).withOutputStream { stream ->
+            workbook.write( stream )
+        }
+    }
+
     static extend() {
         Workbook.metaClass {
             'static' {
@@ -39,20 +48,10 @@ class WorkbookExt {
                 }
             }
 
-            write { String filename ->
-                def o = new FileOutputStream(filename)
-                try {
-                    delegate.write(o)
-                }
-                finally {
-                    try {
-                        o.close()
-                    }
-                    catch (IOException e) {
-                        // 二重のエラーは無視
-                    }
-                }
-            }
+            /**
+             * ファイルへの出力
+             */
+            write { String filename -> _write( delegate, filename ) }
                         
             /**
              * アクティブなSheetを取得
