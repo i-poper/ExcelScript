@@ -47,7 +47,7 @@ class WorkbookExtTest extends Specification {
 
     def "load xls file"() {
         setup:
-        def wb1 = Workbook.loadExcel("test/data/test1-1.xls")
+        def wb1 = Workbook.load("test/data/test1-1.xls")
         Sheet sheet = wb1[0]
 
         expect:
@@ -60,7 +60,7 @@ class WorkbookExtTest extends Specification {
 
     def "load xls file with passwrod"() {
         setup:
-        def wb1 = Workbook.loadExcel("test/data/test1-3.xls", "test1-3")
+        def wb1 = Workbook.load("test/data/test1-3.xls", "test1-3")
         Sheet sheet = wb1[0]
 
         expect:
@@ -71,7 +71,7 @@ class WorkbookExtTest extends Specification {
 
     def "load xlsx file"() {
         setup:
-        def wb1 = Workbook.loadExcel("test/data/test1-2.xlsx")
+        def wb1 = Workbook.load("test/data/test1-2.xlsx")
         Sheet sheet = wb1[0]
 
         expect:
@@ -82,7 +82,7 @@ class WorkbookExtTest extends Specification {
 
     def "load xlsx file with passwrod"() {
         setup:
-        def wb1 = Workbook.loadExcel("test/data/test1-4.xlsx", "test1-4")
+        def wb1 = Workbook.load("test/data/test1-4.xlsx", "test1-4")
         Sheet sheet = wb1[0]
 
         expect:

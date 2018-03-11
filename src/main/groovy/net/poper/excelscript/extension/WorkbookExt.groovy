@@ -40,10 +40,10 @@ class WorkbookExt {
             'static' {
                 createXlsx { new XSSFWorkbook() as Workbook }
                 createXls { new HSSFWorkbook() as Workbook }
-                loadExcel { String filename ->
+                load { String filename ->
                     WorkbookFactory.create( new File( filename ) )
                 }
-                loadExcel { String filename, String passwd ->
+                load { String filename, String passwd ->
                     WorkbookFactory.create( new File( filename ), passwd )
                 }
             }

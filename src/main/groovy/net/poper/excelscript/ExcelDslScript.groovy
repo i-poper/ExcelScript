@@ -1,7 +1,6 @@
 package net.poper.excelscript
 
 import org.apache.poi.ss.usermodel.Workbook
-import org.apache.poi.ss.usermodel.WorkbookFactory
 
 abstract class ExcelDslScript extends Script {
     /**
@@ -10,7 +9,7 @@ abstract class ExcelDslScript extends Script {
      * @return poiのワークブック
      */
     Workbook loadExcel(String filename) {
-        WorkbookFactory.create( new FileInputStream(filename))
+        Workbook.load( filename )
     }
 
     /**
@@ -20,6 +19,6 @@ abstract class ExcelDslScript extends Script {
      * @return poiのワークブック
      */
     Workbook loadExcel(String filename, String passwd ) {
-        WorkbookFactory.create( new FileInputStream(filename), passwd )
+        Workbook.load( filename, passwd )
     }
 }
