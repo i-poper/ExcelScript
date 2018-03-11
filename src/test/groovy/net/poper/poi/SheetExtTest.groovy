@@ -1,8 +1,11 @@
-package net.poper.excelscript.extension
+package net.poper.poi
 
 import org.apache.poi.ss.usermodel.Sheet
 import org.apache.poi.ss.usermodel.Workbook
 
+import net.poper.poi.CellExt
+import net.poper.poi.SheetExt
+import net.poper.poi.WorkbookExt
 import spock.lang.Specification
 import spock.lang.Unroll
 

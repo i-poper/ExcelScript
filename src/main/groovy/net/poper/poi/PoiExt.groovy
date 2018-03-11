@@ -1,4 +1,4 @@
-package net.poper.excelscript.extension
+package net.poper.poi
 
 class PoiExt {
     /**

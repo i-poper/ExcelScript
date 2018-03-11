@@ -3,10 +3,10 @@ package net.poper.excelscript
 import org.codehaus.groovy.control.CompilerConfiguration
 import org.codehaus.groovy.control.customizers.ImportCustomizer
 
-import net.poper.excelscript.extension.CellExt
-import net.poper.excelscript.extension.SheetExt
-import net.poper.excelscript.extension.PoiExt
-import net.poper.excelscript.extension.WorkbookExt
+import net.poper.poi.CellExt
+import net.poper.poi.PoiExt
+import net.poper.poi.SheetExt
+import net.poper.poi.WorkbookExt
 
 class ExcelScript {
     def scriptFile

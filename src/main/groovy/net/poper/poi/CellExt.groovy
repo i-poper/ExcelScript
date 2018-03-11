@@ -1,4 +1,4 @@
-package net.poper.excelscript.extension
+package net.poper.poi
 
 import org.apache.poi.ss.formula.ptg.AreaPtgBase
 import org.apache.poi.ss.formula.ptg.Ptg

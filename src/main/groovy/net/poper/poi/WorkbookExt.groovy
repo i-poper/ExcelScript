@@ -1,4 +1,4 @@
-package net.poper.excelscript.extension
+package net.poper.poi
 
 import org.apache.poi.hssf.usermodel.HSSFEvaluationWorkbook;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
