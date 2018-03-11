@@ -5,6 +5,7 @@ import org.codehaus.groovy.control.customizers.ImportCustomizer
 
 import net.poper.excelscript.extension.CellExt
 import net.poper.excelscript.extension.SheetExt
+import net.poper.excelscript.extension.PoiExt
 import net.poper.excelscript.extension.WorkbookExt
 
 class ExcelScript {
@@ -23,7 +24,7 @@ class ExcelScript {
     }
     
     void start() {
-        poiExtension()
+        PoiExt.init()
         Binding binding = new Binding()
         binding.setVariable("args", args) // 起動引数をスクリプトから参照できるようにする
 
@@ -46,15 +47,5 @@ class ExcelScript {
         def shell = new GroovyShell(this.class.classLoader, binding, config)
         def script = shell.parse(scriptFileObj)
         def result = script.run()
-    }
-        
-    /**
-     * POIのオブジェクトにExcel編集に便利なメソッドを追加する
-     */
-    void poiExtension() {
-        ExpandoMetaClass.enableGlobally()
-        WorkbookExt.extend()
-        SheetExt.extend()
-        CellExt.extend()
     }
 }
