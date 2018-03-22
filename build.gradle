@@ -12,9 +12,12 @@ apply plugin: 'groovy'
 apply plugin: 'application'
 apply plugin: 'eclipse'
 
-// コンパイルのJDKバージョンを設定
-sourceCompatibility = 1.6
-targetCompatibility = 1.6
+allprojects {
+    version = '0.1.0'
+    // コンパイルのJDKバージョンを設定
+    sourceCompatibility = 1.6
+    targetCompatibility = 1.6
+}
 
 // In this section you declare where to find the dependencies of your project
 repositories {
@@ -28,6 +31,7 @@ applicationName = "excelscript"
 
 // In this section you declare the dependencies for your production and test code
 dependencies {
+    compile project(':poi-extension')
     // We use the latest groovy 2.x version for building this library
     compile 'org.codehaus.groovy:groovy-all:2.4.7'
 

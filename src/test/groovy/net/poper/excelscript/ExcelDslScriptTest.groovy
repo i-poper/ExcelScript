@@ -5,6 +5,8 @@ import org.apache.poi.ss.usermodel.Workbook
 import spock.lang.Specification
 import spock.lang.Unroll
 
+import net.poper.poi.PoiExt
+
 class ExcelDslScriptTest extends Specification {
     class ExcelDslScriptTestClass extends ExcelDslScript {
 
@@ -19,17 +21,20 @@ class ExcelDslScriptTest extends Specification {
     ExcelDslScriptTestClass script
     
     def setup() {
+        PoiExt.init()
         script = new ExcelDslScriptTestClass()
     }
     
     @Unroll
     def "load excel file '#file'"(String file, int value1, String value2) {
-        expect:
+        setup:
         Workbook wb = script.loadExcel("test/data/"+file)
         Sheet sheet = wb.getSheetAt(0)
+
+        expect:
         value1 == sheet.getRow(0).getCell(0).getNumericCellValue()
         value2 == sheet.getRow(0).getCell(1).getStringCellValue()
-        
+
         where:
         file             |  value1 | value2
         'test1-1.xls'    | 1       | 'テストデータ'
@@ -38,9 +43,11 @@ class ExcelDslScriptTest extends Specification {
 
         @Unroll
     def "load protected excel file '#file'"(String file, String pass, int value1, String value2) {
-        expect:
+        setup:
         Workbook wb = script.loadExcel("test/data/"+file, pass)
         Sheet sheet = wb.getSheetAt(0)
+
+        expect:
         value1 == sheet.getRow(0).getCell(0).getNumericCellValue()
         value2 == sheet.getRow(0).getCell(1).getStringCellValue()
         
