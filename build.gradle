@@ -8,11 +8,11 @@
  */
 
 // Apply the groovy plugin to add support for Groovy
-apply plugin: 'groovy'
 apply plugin: 'application'
 apply plugin: 'eclipse'
 
 allprojects {
+    apply plugin: 'groovy'
     version = '0.1.0'
     // コンパイルのJDKバージョンを設定
     sourceCompatibility = 1.6
