@@ -181,7 +181,7 @@ class SheetExt {
                     // セルのタイプが式か？
                     if( cell.cellTypeEnum == CellType.FORMULA ) {
                         // 式中の参照を書き換えてコピーする
-                        cell.copyFormula( toCell )
+                        toCell.copyFormula( cell )
                     }
                 }
             }

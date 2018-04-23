@@ -87,7 +87,7 @@ class CellExtTest extends Specification {
     Cell fromCell = getCell( wb[3], fromRow, fromCol )
     Cell toCell = getCell( wb[3], toRow, toCol )
     fromCell.setCellFormula( formula )
-    fromCell.copyFormula( toCell )
+    toCell.copyFormula( fromCell )
 
     expect:
     toCell.getCellFormula() == expect

@@ -119,8 +119,8 @@ class CellExt {
                 _setValue( delegate, value )
             }
 
-            copyFormula { Cell to ->
-                _copyFormula( delegate, to )
+            copyFormula { Cell from ->
+                _copyFormula( from, delegate )
             }
         }
     }
