@@ -1,0 +1,9 @@
+import net.poper.maplist.MapList
+
+def maplist = MapList.create {
+    a   | b
+    ttt | 1
+    lll | 2
+}
+
+print maplist

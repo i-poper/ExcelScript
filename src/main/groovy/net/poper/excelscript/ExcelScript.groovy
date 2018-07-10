@@ -1,5 +1,7 @@
 package net.poper.excelscript
 
+import groovy.io.FileType
+
 import org.codehaus.groovy.control.CompilerConfiguration
 import org.codehaus.groovy.control.customizers.ImportCustomizer
 
@@ -39,10 +41,17 @@ class ExcelScript {
         config.scriptBaseClass = 'net.poper.excelscript.ExcelDslScript'
         config.addCompilationCustomizers(importCustomizer)
 
-        // スクリプトファイルのフォルダをクラスパスに追加する
+        // スクリプトファイルのフォルダとそのlib配下とそのlib配下のjarをクラスパスに追加する
         def classPath = config.classpath
         def scriptFileObj = new File(scriptFile)
-        config.classpathList = classPath + [scriptFileObj.parent?:"."]
+        def scriptParent = scriptFileObj.parent?:"."
+        classPath += scriptParent
+        def libObj = new File( scriptParent + File.separator + "lib" )
+        if( libObj.exists() && libObj.isDirectory() ) {
+            classPath += libObj.canonicalPath
+            libObj.eachFileMatch( FileType.FILES, ~/.*\.(jar|zip)/ ) { classPath += it.canonicalPath }
+        }
+        config.classpathList = classPath
 
         def shell = new GroovyShell(this.class.classLoader, binding, config)
         def script = shell.parse(scriptFileObj)
