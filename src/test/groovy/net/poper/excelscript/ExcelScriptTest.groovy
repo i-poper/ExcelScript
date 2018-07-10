@@ -22,7 +22,7 @@ class ExcelScriptTest extends Specification {
 
     expect:
         result == expect
-        
+
     where:
         type         | expect | script
         "module"     | true   | "test/script/script-1/script.ges"
