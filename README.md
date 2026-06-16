@@ -53,6 +53,22 @@ excelscript <スクリプト名> [<引数> ...]
 スクリプト名はパスを含める。
 
 引数は、スクリプト内で配列 `args` として参照できる。  
-`args[0]` はスクリプトのフルパスが設定されており、`args[1]` 以降に `<引数> ..` が設定される。
+`args[0]` はスクリプトのフルパスが設定されており、`args[1]` 以降に `<引数> ...` が設定される。
 
-## パターン毎の例
+## License
+
+This project is licensed under the Apache License, Version 2.0.
+See [LICENSE](LICENSE) for details.
+
+本プロジェクトは Apache License, Version 2.0 の下で公開されています。
+詳細は [LICENSE](LICENSE) を参照してください。
+
+## Disclaimer
+
+This project is independently developed by the author.
+It is not affiliated with or endorsed by any employer, client, or organization.
+The software is provided as-is, without warranty.
+
+本プロジェクトは作者個人によって開発されたものです。
+特定の勤務先、取引先、顧客、その他の組織を代表するものではありません。
+本ソフトウェアは現状有姿で提供され、動作保証はありません。
